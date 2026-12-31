@@ -270,7 +270,6 @@ function spawnPos(allPlayers) {
 }
 function newPlayer(id, idx) {
   const sp = spawnPos(players);
-  const stats = { maxHp: MAX_HP, speed: SPEED, dmgMult: 1, fireCdMult: 1, bspeedMult: 1, defMult: 1, multishot: 1, radius: R, pierce: false };
   return {
     id, idx, x: sp.x, y: sp.y, angle: 0,
     hp: MAX_HP, maxHp: MAX_HP, speed: SPEED,
@@ -283,7 +282,7 @@ function newPlayer(id, idx) {
 }
 function applyEquipped(p, eq) {
   const s = computeTankStats(eq || save.equipped, save.level);
-  p.maxHp = s.maxHp; p.hp = Math.min(p.hp, s.maxHp) || s.maxHp;
+  p.maxHp = s.maxHp; p.hp = s.maxHp;
   p.speed = s.speed;
   p.dmgMult = s.dmgMult; p.fireCdMult = s.fireCdMult;
   p.bspeedMult = s.bspeedMult; p.defMult = s.defMult;
@@ -338,7 +337,11 @@ addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 
 /* ================== 입력 ================== */
+let inputSetup = false;
 function setupInput() {
+  if (inputSetup) return;
+  inputSetup = true;
+
   canvas.addEventListener('touchstart', e => {
     e.preventDefault();
     for (const t of e.changedTouches) {
@@ -394,6 +397,7 @@ function setupInput() {
   addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 }
+
 function readLocalInput() {
   let mx = joy.dx, my = joy.dy;
   if (keys['a'] || keys['arrowleft']) mx = -1;
@@ -403,7 +407,7 @@ function readLocalInput() {
   return { mx, my, fire: firePressed || !!keys[' '] };
 }
 
-/* ================== 스킬 픽 UI (온라인 전용) ================== */
+/* ================== 스킬 픽 UI ================== */
 function showPickOptions(options) {
   pickSent = false;
   $('pickTitle').textContent = '스킬을 선택하세요!';
@@ -487,17 +491,14 @@ function drawTankPreview(cv, eq) {
   const r = Math.min(w, h) * 0.22 * (st.radius / R);
   const cx = w / 2, cy = h / 2;
 
-  // body
   const chassisColor = RARITY_COLOR[PARTS[eq.chassis]?.rarity || 'common'];
   c.fillStyle = chassisColor;
   c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
 
-  // armor ring
   const armorColor = RARITY_COLOR[PARTS[eq.armor]?.rarity || 'common'];
   c.strokeStyle = armorColor; c.lineWidth = 5;
   c.beginPath(); c.arc(cx, cy, r + 5, 0, Math.PI * 2); c.stroke();
 
-  // barrel
   const weaponColor = RARITY_COLOR[PARTS[eq.weapon]?.rarity || 'common'];
   c.strokeStyle = weaponColor; c.lineWidth = 8; c.lineCap = 'round';
   c.beginPath();
@@ -505,13 +506,11 @@ function drawTankPreview(cv, eq) {
   c.lineTo(cx + Math.cos(-0.3) * (r + 28), cy + Math.sin(-0.3) * (r + 28));
   c.stroke();
 
-  // engine glow
   const engColor = RARITY_COLOR[PARTS[eq.engine]?.rarity || 'common'];
   c.fillStyle = engColor; c.globalAlpha = 0.4;
   c.beginPath(); c.arc(cx - r * 0.85, cy + r * 0.3, 8, 0, Math.PI * 2); c.fill();
   c.globalAlpha = 1;
 
-  // level
   c.fillStyle = '#ffd166';
   c.font = 'bold 16px sans-serif';
   c.textAlign = 'center';
@@ -610,7 +609,7 @@ function onBotKill(victim, killer) {
   }
 }
 
-/* ================== 호스트/오프라인 시뮬레이션 ================== */
+/* ================== 시뮬레이션 ================== */
 function hostUpdate(dt) {
   if (pickingState) return;
 
@@ -710,7 +709,6 @@ function hostUpdate(dt) {
           if (!b.hitIds) b.hitIds = new Set();
           b.hitIds.add(p.id);
         } else {
-          hit = true;
           break;
         }
       }
@@ -776,6 +774,7 @@ function addBot() {
   return bot;
 }
 
+let offlineRAF = 0;
 function startOffline() {
   role = 'offline';
   players.clear(); bullets.length = 0; pickups.length = 0;
@@ -791,11 +790,12 @@ function startOffline() {
 
   showScreen('playing');
   $('hudCode').textContent = 'OFFLINE';
+  setupInput();
   lastT = performance.now();
-  requestAnimationFrame(offlineFrame);
+  cancelAnimationFrame(offlineRAF);
+  offlineRAF = requestAnimationFrame(offlineFrame);
 }
 
-let offlineRunning = false;
 function offlineFrame(now) {
   if (role !== 'offline') return;
   const dt = Math.min((now - lastT) / 1000, 0.05);
@@ -809,7 +809,7 @@ function offlineFrame(now) {
 
   render(players, bullets, pickups, null);
   updateHud(me);
-  requestAnimationFrame(offlineFrame);
+  offlineRAF = requestAnimationFrame(offlineFrame);
 }
 
 /* ================== 온라인: 호스트 ================== */
@@ -854,7 +854,6 @@ function createRoom() {
         p.input.fire = !!d.fire;
       } else if (d.t === 'join') {
         applyEquipped(p, d.eq);
-        p.hp = p.maxHp;
       } else if (d.t === 'pick') {
         if (pickingState && pickingState.playerId === c.peer) applySkillAndContinue(c.peer, d.skill);
       }
@@ -896,6 +895,7 @@ function hostStatePacket() {
 function startHostLoop() {
   lastT = performance.now();
   let snapAcc = 0;
+  setupInput();
   function frame(now) {
     if (role !== 'host') return;
     const dt = Math.min((now - lastT) / 1000, 0.05);
@@ -916,7 +916,6 @@ function startHostLoop() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  setupInput();
 }
 
 /* ================== 온라인: 게스트 ================== */
@@ -940,6 +939,7 @@ function joinRoom() {
 
       showScreen('playing');
       $('hudCode').textContent = code;
+      setupInput();
       lastT = performance.now();
       requestAnimationFrame(guestFrame);
       startGuestInputLoop();
@@ -1028,6 +1028,7 @@ function exitGame() {
     try { conn.close(); } catch (e) {}
     try { peer.destroy(); } catch (e) {}
   }
+  cancelAnimationFrame(offlineRAF);
   role = null;
   players.clear(); bullets.length = 0; pickups.length = 0;
   view.clear(); viewBullets = []; viewPickups = [];
@@ -1109,7 +1110,7 @@ function render(playerMap, bulletArr, pickupArr, winId) {
     }
     const rad = p.radius || p.r || R;
     const color = p.color || '#5aa8ff';
-    const isMe = p.id === myId;
+    const isMe = p.id === myId || p.id === 'local';
     const a = (p.angle !== undefined ? p.angle : p.a) || 0;
 
     ctx.fillStyle = 'rgba(0,0,0,.35)';
