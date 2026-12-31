@@ -7,12 +7,12 @@
 <title>탱크 배틀 아레나</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;background:#0b0f17;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e8eefc;touch-action:none;user-select:none;-webkit-user-select:none}
-  #c{position:fixed;inset:0;display:block;touch-action:none}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 30%,#16233a,#0b0f17 70%);z-index:10;text-align:center;overflow-y:auto}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b0f17;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e8eefc;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none;-webkit-touch-callout:none}
+  #c{position:fixed;inset:0;display:block;touch-action:none;-webkit-touch-callout:none}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 30%,#16233a,#0b0f17 70%);z-index:10;text-align:center;overflow-y:auto;touch-action:auto}
   .screen h1{font-size:22px;letter-spacing:1px}
   .screen h2{font-size:20px}
-  button{font:inherit;border:0;border-radius:12px;padding:12px 20px;background:#2b6cf6;color:#fff;font-weight:700;font-size:15px;cursor:pointer;min-width:170px}
+  button{font:inherit;border:0;border-radius:12px;padding:12px 20px;background:#2b6cf6;color:#fff;font-weight:700;font-size:15px;cursor:pointer;min-width:170px;touch-action:manipulation}
   button:active{transform:scale(.97)}
   button.ghost{background:#1c2740;color:#9fb3d9}
   button:disabled{opacity:.45}
@@ -22,22 +22,22 @@
   #menuInfo{background:rgba(30,50,90,.4);padding:10px 18px;border-radius:10px;font-size:13px;line-height:1.6}
   #menuInfo b{color:#ffd166}
   #hud{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
-  #topbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:#9fb3d9;text-shadow:0 1px 3px #000}
+  #topbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:#9fb3d9;text-shadow:0 1px 3px #000;flex-wrap:wrap;gap:4px}
   #topbar b{color:#ffd166;letter-spacing:1px}
   #joyBase{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(120,170,255,.35);background:rgba(40,70,120,.15);left:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);display:none;pointer-events:none}
   #joyKnob{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(120,170,255,.65);left:32px;top:32px;box-shadow:0 0 12px rgba(90,150,255,.6)}
   #btnFire{position:absolute;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:90px;height:90px;border-radius:50%;background:rgba(255,90,90,.28);border:2px solid rgba(255,120,120,.6);color:#fff;font-weight:800;font-size:14px;display:none;min-width:0;padding:0;pointer-events:none}
   #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:0;right:0;text-align:center;font-size:11px;color:#5d7397}
-  .exit-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;padding:6px 12px;font-size:12px;background:rgba(200,60,60,.7);border-radius:8px;color:#fff;min-width:0;z-index:20;font-weight:600}
+  .exit-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;padding:6px 12px;font-size:12px;background:rgba(200,60,60,.7);border-radius:8px;color:#fff;min-width:0;z-index:20;font-weight:600;touch-action:manipulation}
   #pickOverlay,#pickerOverlay{position:fixed;inset:0;background:rgba(5,10,20,.9);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;touch-action:auto}
   #pickBox,#pickerBox{background:#101a2b;border:2px solid #2b6cf6;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center;max-height:85vh;overflow-y:auto}
   #pickTitle,#pickerTitle{font-size:17px;margin-bottom:14px;color:#ffd166;font-weight:700}
   #pickBtns,#pickerList{display:flex;flex-direction:column;gap:8px}
-  .pick-btn{display:block;width:100%;margin:0;padding:12px;background:#1c2740;border:1px solid #2a3a5c;border-radius:12px;text-align:left;color:#e8eefc;cursor:pointer;min-width:0}
+  .pick-btn{display:block;width:100%;margin:0;padding:12px;background:#1c2740;border:1px solid #2a3a5c;border-radius:12px;text-align:left;color:#e8eefc;cursor:pointer;min-width:0;touch-action:manipulation}
   .pick-btn b{display:block;font-size:14px;margin-bottom:3px;color:#fff}
   .pick-btn span{font-size:11px;color:#9fb3d9}
   .pick-btn:active{background:#2b6cf6}
-  .slot-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;background:#1c2740;border:2px solid #2a3a5c;border-radius:12px;color:#e8eefc;cursor:pointer;min-width:0;flex:1}
+  .slot-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;background:#1c2740;border:2px solid #2a3a5c;border-radius:12px;color:#e8eefc;cursor:pointer;min-width:0;flex:1;touch-action:manipulation}
   .slot-btn small{font-size:10px;color:#9fb3d9}
   .slot-btn b{font-size:12px}
   .slot-btn:active{background:#2b6cf6}
@@ -336,18 +336,41 @@ addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 
-/* ================== 입력 ================== */
+/* ================== 입력 (document 레벨, 타겟 체크) ================== */
 let inputSetup = false;
+
+function resetInputState() {
+  joy.active = false;
+  joy.id = null;
+  joy.dx = 0; joy.dy = 0;
+  firePressed = false;
+  fireTouchId = null;
+  const jb = $('joyBase'); if (jb) jb.style.display = 'none';
+  const bf = $('btnFire'); if (bf) bf.style.background = 'rgba(255,90,90,.28)';
+  for (const k in keys) delete keys[k];
+}
+
+function isGameTouch(e) {
+  if (!role) return false;
+  const t = e.target;
+  if (!t || !t.tagName) return false;
+  if (t.tagName === 'BUTTON' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return false;
+  if (t.closest && t.closest('.screen')) return false;
+  return true;
+}
+
 function setupInput() {
   if (inputSetup) return;
   inputSetup = true;
 
-  canvas.addEventListener('touchstart', e => {
+  document.addEventListener('touchstart', e => {
+    if (!isGameTouch(e)) return;
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.clientX < innerWidth * 0.5) {
         if (joy.id === null) {
-          joy.id = t.identifier; joy.active = true;
+          joy.id = t.identifier;
+          joy.active = true;
           joy.ox = t.clientX; joy.oy = t.clientY;
           joy.dx = 0; joy.dy = 0;
           const base = $('joyBase');
@@ -358,14 +381,15 @@ function setupInput() {
           $('joyKnob').style.left = '32px'; $('joyKnob').style.top = '32px';
         }
       } else if (fireTouchId === null) {
-        fireTouchId = t.identifier; firePressed = true;
+        fireTouchId = t.identifier;
+        firePressed = true;
         $('btnFire').style.background = 'rgba(255,90,90,.55)';
       }
     }
   }, { passive: false });
 
-  canvas.addEventListener('touchmove', e => {
-    e.preventDefault();
+  document.addEventListener('touchmove', e => {
+    if (!role) return;
     for (const t of e.changedTouches) {
       if (t.identifier === joy.id) {
         let dx = t.clientX - joy.ox, dy = t.clientY - joy.oy;
@@ -376,10 +400,10 @@ function setupInput() {
         $('joyKnob').style.top = (32 + dy) + 'px';
       }
     }
+    if (e.cancelable) e.preventDefault();
   }, { passive: false });
 
   const endTouch = e => {
-    e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === joy.id) {
         joy.id = null; joy.active = false; joy.dx = 0; joy.dy = 0;
@@ -390,11 +414,62 @@ function setupInput() {
         $('btnFire').style.background = 'rgba(255,90,90,.28)';
       }
     }
+    if (e.cancelable) e.preventDefault();
   };
-  canvas.addEventListener('touchend', endTouch, { passive: false });
-  canvas.addEventListener('touchcancel', endTouch, { passive: false });
-  addEventListener('mouseup', () => { if (fireTouchId === null) firePressed = false; });
-  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') e.preventDefault(); });
+  document.addEventListener('touchend', endTouch, { passive: false });
+  document.addEventListener('touchcancel', endTouch, { passive: false });
+
+  /* 마우스 (데스크톱 테스트용) */
+  document.addEventListener('mousedown', e => {
+    if (!isGameTouch(e)) return;
+    if (e.button !== 0) return;
+    if (e.clientX < innerWidth * 0.5) {
+      if (joy.id === null) {
+        joy.id = 'mouse';
+        joy.active = true;
+        joy.ox = e.clientX; joy.oy = e.clientY;
+        joy.dx = 0; joy.dy = 0;
+        const base = $('joyBase');
+        base.style.display = 'block';
+        base.style.left = (e.clientX - 55) + 'px';
+        base.style.top = (e.clientY - 55) + 'px';
+        base.style.bottom = 'auto';
+        $('joyKnob').style.left = '32px'; $('joyKnob').style.top = '32px';
+      }
+    } else if (fireTouchId === null) {
+      fireTouchId = 'mouse';
+      firePressed = true;
+      $('btnFire').style.background = 'rgba(255,90,90,.55)';
+    }
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!role) return;
+    if (joy.id === 'mouse') {
+      let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+      const len = Math.hypot(dx, dy), max = 46;
+      if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+      joy.dx = dx / max; joy.dy = dy / max;
+      $('joyKnob').style.left = (32 + dx) + 'px';
+      $('joyKnob').style.top = (32 + dy) + 'px';
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (joy.id === 'mouse') {
+      joy.id = null; joy.active = false; joy.dx = 0; joy.dy = 0;
+      $('joyBase').style.display = 'none';
+    }
+    if (fireTouchId === 'mouse') {
+      fireTouchId = null; firePressed = false;
+      $('btnFire').style.background = 'rgba(255,90,90,.28)';
+    }
+  });
+
+  addEventListener('keydown', e => {
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ') e.preventDefault();
+  });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 }
 
@@ -446,12 +521,9 @@ function onPickClick(skillId) {
 }
 
 /* ================== 탱크 정비소 ================== */
-let pickerSlot = null;
-
 function renderGarage() {
   const eq = save.equipped;
-  const cv = $('garageCanvas');
-  drawTankPreview(cv, eq);
+  drawTankPreview($('garageCanvas'), eq);
 
   const slots = $('garageSlots');
   slots.innerHTML = '';
@@ -518,7 +590,6 @@ function drawTankPreview(cv, eq) {
 }
 
 function openPicker(slot) {
-  pickerSlot = slot;
   const labels = { weapon: '무기', armor: '장갑', engine: '엔진', chassis: '섀시' };
   $('pickerTitle').textContent = labels[slot] + ' 선택';
   const list = $('pickerList'); list.innerHTML = '';
@@ -775,7 +846,10 @@ function addBot() {
 }
 
 let offlineRAF = 0;
+let lastT = performance.now();
+
 function startOffline() {
+  resetInputState();
   role = 'offline';
   players.clear(); bullets.length = 0; pickups.length = 0;
   winner = null; pickingState = null;
@@ -813,9 +887,8 @@ function offlineFrame(now) {
 }
 
 /* ================== 온라인: 호스트 ================== */
-let lastT = performance.now();
-
 function createRoom() {
+  resetInputState();
   setStatus('방 생성 중...');
   $('btnCreate').disabled = true;
   const code = makeCode();
@@ -836,6 +909,7 @@ function createRoom() {
 
     showScreen('playing');
     $('hudCode').textContent = code;
+    setupInput();
     startHostLoop();
   });
   peer.on('connection', c => {
@@ -844,7 +918,6 @@ function createRoom() {
     const p = newPlayer(c.peer, idx);
     players.set(c.peer, p);
     conns.set(c.peer, c);
-    log('guest connected', c.peer, 'idx', idx);
 
     c.on('data', d => {
       if (!d) return;
@@ -895,7 +968,6 @@ function hostStatePacket() {
 function startHostLoop() {
   lastT = performance.now();
   let snapAcc = 0;
-  setupInput();
   function frame(now) {
     if (role !== 'host') return;
     const dt = Math.min((now - lastT) / 1000, 0.05);
@@ -920,6 +992,7 @@ function startHostLoop() {
 
 /* ================== 온라인: 게스트 ================== */
 function joinRoom() {
+  resetInputState();
   const code = ($('codeInput').value || '').trim().toUpperCase();
   if (code.length !== 5) { setStatus('5자리 코드를 입력하세요'); return; }
   setStatus('접속 중...');
@@ -1034,6 +1107,7 @@ function exitGame() {
   view.clear(); viewBullets = []; viewPickups = [];
   winner = null; pickingState = null;
   hidePickOverlay();
+  resetInputState();
   $('btnCreate').disabled = false;
   $('btnJoin').disabled = false;
   showScreen('menu');
@@ -1048,8 +1122,10 @@ function updateHud(p) {
   let extra = '';
   if (!p.alive && rs > 0) extra = ' · 리스폰 ' + rs.toFixed(1) + 's';
   let lvl = '';
-  if (role === 'offline') lvl = ' · Lv.' + save.level + ' (' + save.xp + '/' + xpForLevel(save.level) + ')';
-  $('hudStats').textContent = 'HP ' + hp + ' · 킬 ' + kills + lvl + extra;
+  if (role === 'offline') lvl = ' · Lv.' + save.level;
+  const inp = readLocalInput();
+  const dbg = ' | I:' + inp.mx.toFixed(1) + ',' + inp.my.toFixed(1) + ' F:' + (inp.fire ? 1 : 0);
+  $('hudStats').textContent = 'HP ' + hp + ' · 킬 ' + kills + lvl + extra + dbg;
 }
 
 /* ================== 렌더 ================== */
